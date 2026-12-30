@@ -7,8 +7,10 @@ import { makes } from '../data/misc'
 import { SITE, phoneHref } from '../data/site'
 import { carSVG } from '../core/art'
 import { gsap, revealBatch } from '../core/motion'
-import { esc, frDate, norm, reducedMotion, typo, u } from '../core/dom'
+import { eur, esc, frDate, norm, reducedMotion, typo, u } from '../core/dom'
 import { ico } from '../core/icons'
+import { demand, demandTotal } from '../core/list'
+import { nextDays } from '../core/slots'
 import { arrowLink, bindChips, callButton, chips, finalCta, pageHead, photoThumb, photoFig, photoSlim } from './ui'
 import { photos, photoBySlug } from '../data/photos'
 
@@ -157,10 +159,12 @@ ${finalCta('Votre question n’y est pas ?')}`
 
 /* ----------------------------------- Devis ----------------------------------- */
 export function devisView(): View {
+  const days = nextDays(8)
   const html = `
 ${pageHead({ title: 'Décrivez votre problème', lead: 'Marque, modèle, ce que vous entendez ou voyez. Ce site n’envoie rien: il prépare un message que vous pouvez nous lire au téléphone ou nous écrire.', crumb: [['Devis', '']] })}
 <section class="wrap devis" aria-label="Formulaire de devis">
   <form id="devis-form" class="form" novalidate>
+    <div class="ask" id="ask" hidden></div>
     <div class="grid2">
       <div class="field"><label for="f-make">Marque</label><input id="f-make" name="make" list="makes" autocomplete="off" required aria-describedby="e-make"><datalist id="makes">${makes.map((m) => `<option value="${m}">`).join('')}</datalist><p class="err" id="e-make" hidden>Indiquez la marque de votre voiture.</p></div>
       <div class="field"><label for="f-model">Modèle</label><input id="f-model" name="model" autocomplete="off"></div>
@@ -170,9 +174,14 @@ ${pageHead({ title: 'Décrivez votre problème', lead: 'Marque, modèle, ce que 
       <div class="field"><label for="f-name">Prénom (facultatif)</label><input id="f-name" name="name" autocomplete="given-name"></div>
     </div>
     <fieldset class="field"><legend>Ce que vous constatez</legend>
-      <div class="chips multi" id="sym-pick">${symptoms.slice(0, 14).map((s) => `<label class="chip-check"><input type="checkbox" value="${esc(s.label)}"><span>${esc(s.label)}</span></label>`).join('')}</div>
+      <div class="chips multi" id="sym-pick">${symptoms.filter((_, i) => i < 11 || i > 27).slice(0, 18).map((s) => `<label class="chip-check"><input type="checkbox" value="${esc(s.label)}"><span>${esc(s.label)}</span></label>`).join('')}</div>
     </fieldset>
     <div class="field"><label for="f-msg">Dites-nous en plus</label><textarea id="f-msg" name="msg" rows="5" placeholder="Depuis quand, dans quelles conditions, ce que vous avez déjà essayé."></textarea></div>
+    <fieldset class="field slots"><legend>Quand déposer la voiture ? (facultatif)</legend>
+      <div class="slot-days" role="group" aria-label="Jour">${days.map((d, i) => `<button type="button" class="sd" data-d="${i}" aria-pressed="false"><span>${d.date.toLocaleDateString('fr-FR', { weekday: 'short' })}</span><strong>${d.date.getDate()}</strong><span>${d.date.toLocaleDateString('fr-FR', { month: 'short' })}</span></button>`).join('')}</div>
+      <div class="slot-hours" aria-live="polite"></div>
+      <p class="fine">Places libres inventées pour l’exemple. Le garage confirme toujours par téléphone.</p>
+    </fieldset>
     <button class="btn btn-primary" type="submit">Préparer mon message</button>
   </form>
   <aside class="devis-out" id="devis-out" aria-live="polite" hidden>
@@ -198,6 +207,41 @@ ${pageHead({ title: 'Décrivez votre problème', lead: 'Marque, modèle, ce que 
       const text = root.querySelector<HTMLElement>('#msg-text')!
       const make = root.querySelector<HTMLInputElement>('#f-make')!
       const err = root.querySelector<HTMLElement>('#e-make')!
+      // Prestations mises de côté dans l'atelier ou le carnet
+      const ask = root.querySelector<HTMLElement>('#ask')!
+      const paintAsk = () => {
+        const l = demand.items()
+        ask.hidden = !l.length
+        if (!l.length) return
+        const t = demandTotal(l)
+        ask.innerHTML = typo(`<h2>Votre liste</h2><ul>${l.map((s) => `<li><span>${s.name}</span><button type="button" data-rm="${s.id}" aria-label="Retirer ${esc(s.name)}">${ico.close(18)}</button></li>`).join('')}</ul><p class="fine">Ordre de grandeur, à titre d’exemple: ${eur(t.min)} à ${eur(t.max)}. Seul le devis du garage compte.</p>`)
+      }
+      ask.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-rm]')
+        if (b) demand.toggle(b.dataset.rm!)
+      })
+      const offAsk = demand.on(paintAsk)
+      paintAsk()
+
+      let slot = ''
+      const hoursBox = root.querySelector<HTMLElement>('.slot-hours')!
+      const dayBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.sd'))
+      const press = (list: HTMLElement[], on: Element) => list.forEach((x) => x.setAttribute('aria-pressed', String(x === on)))
+      dayBtns.forEach((b, i) =>
+        b.addEventListener('click', () => {
+          press(dayBtns, b)
+          slot = ''
+          hoursBox.innerHTML = typo(days[i].slots.map((s) => `<button type="button" class="sh"${s.free ? '' : ' disabled'} aria-pressed="false" data-t="${s.t}">${s.t}</button>`).join(''))
+          if (!reducedMotion()) gsap.from(hoursBox.children, { y: -8, opacity: 0, duration: 0.3, ease: 'power3.out', stagger: 0.03, clearProps: 'all' })
+          hoursBox.querySelectorAll<HTMLButtonElement>('.sh').forEach((h) =>
+            h.addEventListener('click', () => {
+              press(Array.from(hoursBox.querySelectorAll<HTMLElement>('.sh')), h)
+              slot = `${days[i].date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} vers ${h.dataset.t}`
+            }),
+          )
+        }),
+      )
+
       form.addEventListener('submit', (e) => {
         e.preventDefault()
         const fd = new FormData(form)
@@ -212,9 +256,11 @@ ${pageHead({ title: 'Décrivez votre problème', lead: 'Marque, modèle, ce que 
         const sym = Array.from(root.querySelectorAll<HTMLInputElement>('#sym-pick input:checked')).map((i) => i.value)
         const lines = [
           `Bonjour${fd.get('name') ? ', ici ' + fd.get('name') : ''},`,
-          `Voiture: ${fd.get('make')} ${fd.get('model') || ''}${fd.get('year') ? ' (' + fd.get('year') + ')' : ''}, ${String(fd.get('energy')).toLowerCase()}${fd.get('km') ? ', ' + fd.get('km') + ' km' : ''}.`,
-          sym.length ? `Je constate: ${sym.join('; ')}.` : '',
+          `Voiture : ${[fd.get('make'), fd.get('model')].filter(Boolean).join(' ')}${fd.get('year') ? ' (' + fd.get('year') + ')' : ''}, ${String(fd.get('energy')).toLowerCase()}${fd.get('km') ? ', ' + fd.get('km') + ' km' : ''}.`,
+          sym.length ? `Je constate : ${sym.join('; ')}.` : '',
+          demand.items().length ? `Travaux qui m’intéressent : ${demand.items().map((s) => s.name).join(', ')}.` : '',
           fd.get('msg') ? `${fd.get('msg')}` : '',
+          slot ? `Je peux déposer la voiture ${slot}.` : '',
           'Pouvez-vous me rappeler pour un devis ? Merci.',
         ].filter(Boolean)
         const msg = lines.join('\n')
@@ -233,6 +279,7 @@ ${pageHead({ title: 'Décrivez votre problème', lead: 'Marque, modèle, ce que 
           /* le presse-papiers peut être refusé: le texte reste sélectionnable */
         }
       })
+      return offAsk
     },
   }
 }
@@ -264,6 +311,8 @@ ${photoSlim(['caisse-outils', 'cle-mains', 'pieces-vrac'].map(photoBySlug), 'Pho
 <section class="wrap legal">
   <h2>Données collectées</h2>
   <p>Ce site ne collecte aucune donnée personnelle, n’utilise aucun cookie de suivi et n’envoie aucun formulaire. Le formulaire de devis prépare un texte dans votre navigateur: rien n’est transmis tant que vous n’appelez pas ou n’écrivez pas vous-même.</p>
+  <h2>Votre liste de travaux</h2>
+  <p>Les prestations ajoutées à « Ma demande » restent dans l’onglet ouvert (stockage de session de votre navigateur) et disparaissent quand vous le fermez. Le carnet d’entretien et le suivi de démonstration n’enregistrent rien.</p>
   <h2>Photos</h2>
   <p>Les photos d’illustration sont servies depuis ce site, sans appel à un service tiers.</p>
   <h2>Services tiers</h2>

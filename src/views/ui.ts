@@ -26,7 +26,7 @@ export function pageHead(o: { title: string; lead?: string; crumb?: Array<[strin
 }
 
 export const callButton = (label = 'Appeler le garage', cls = '') =>
-  `<a class="btn btn-primary ${cls}" href="${phoneHref}"><span class="ring">${ico.phone(18)}</span><span class="lbl">${label}</span><span class="mono num">${SITE.phone}</span></a>`
+  `<a class="btn btn-primary ${cls}" href="${phoneHref}"><span class="call-ring">${ico.phone(18)}</span><span class="lbl">${label}</span><span class="mono num">${SITE.phone}</span></a>`
 
 export const quoteButton = (label = 'Demander un devis', cls = 'btn-ghost') =>
   `<a class="btn ${cls}" href="${u('/devis')}">${label}${ico.arrow(18)}</a>`

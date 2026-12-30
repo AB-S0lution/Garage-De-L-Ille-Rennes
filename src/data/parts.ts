@@ -13,6 +13,15 @@ export type PartShape =
   | 'tyre'
   | 'shock'
   | 'hose'
+  | 'battery'
+  | 'wiper'
+  | 'oilfilter'
+  | 'valve'
+  | 'bushing'
+  | 'balljoint'
+  | 'injector'
+  | 'pump'
+  | 'dpf'
 
 export interface Part {
   id: string
@@ -70,7 +79,7 @@ export const parts: Part[] = [
     id: 'pompe-eau-fuit',
     name: 'Pompe à eau qui fuit',
     family: 'moteur-distribution',
-    shape: 'pulley',
+    shape: 'pump',
     failed: 'Le joint de la pompe ne tient plus, le liquide de refroidissement suinte par l’axe.',
     sign: 'Des traces de liquide sous la voiture et un niveau qui baisse sans raison.',
     done: 'Nous avons remplacé la pompe, rempli et purgé le circuit. Quand la pompe est entraînée par la distribution, nous l’avons changée en même temps que la courroie.',
@@ -90,7 +99,7 @@ export const parts: Part[] = [
     id: 'butee-embrayage',
     name: 'Butée d’embrayage',
     family: 'embrayage-boite',
-    shape: 'clutch',
+    shape: 'pulley',
     failed: 'Le petit roulement qui appuie sur l’embrayage est fatigué, il frotte et il chauffe.',
     sign: 'Un bruit de roulement qui disparaît quand vous appuyez sur la pédale.',
     done: 'Nous avons remplacé la butée avec le reste du kit, pour ne pas démonter la boîte deux fois.',
@@ -120,7 +129,7 @@ export const parts: Part[] = [
     id: 'injecteur-fuyard',
     name: 'Injecteur fuyard',
     family: 'moteur-distribution',
-    shape: 'plug',
+    shape: 'injector',
     failed: 'L’injecteur n’envoie plus le carburant en fine pluie mais en jet, ou il goutte.',
     sign: 'Des à-coups, de la fumée et une odeur de carburant mal brûlé.',
     done: 'Nous avons testé les injecteurs un par un et remplacé seulement celui qui était défaillant. Les autres ont été nettoyés puis remontés.',
@@ -130,7 +139,7 @@ export const parts: Part[] = [
     id: 'fap-colmate',
     name: 'Filtre à particules colmaté',
     family: 'echappement-fap',
-    shape: 'filter',
+    shape: 'dpf',
     failed: 'Les suies se sont accumulées plus vite qu’elles ne brûlent, le filtre ne laisse plus passer les gaz.',
     sign: 'Un voyant allumé, un manque de puissance et parfois une odeur de brûlé.',
     done: 'Nous avons d’abord essayé un traitement du filtre avant d’envisager un remplacement. Le remplacement n’a eu lieu que si le filtre était trop abîmé.',
@@ -140,7 +149,7 @@ export const parts: Part[] = [
     id: 'vanne-egr-encrassee',
     name: 'Vanne EGR encrassée',
     family: 'echappement-fap',
-    shape: 'hose',
+    shape: 'valve',
     failed: 'Une croûte de suie bloque la petite vanne qui renvoie une partie des gaz dans le moteur.',
     sign: 'Un voyant orange, un moteur qui manque de souffle ou des à-coups à basse vitesse.',
     done: 'Nous avons démonté la vanne, nettoyé les dépôts et vérifié qu’elle bougeait librement. Nous ne l’avons remplacée que si elle restait bloquée.',
@@ -160,7 +169,7 @@ export const parts: Part[] = [
     id: 'filtre-huile',
     name: 'Filtre à huile',
     family: 'entretien',
-    shape: 'filter',
+    shape: 'oilfilter',
     failed: 'Le filtre est plein de particules d’usure et de boue, il a fini par laisser passer une huile sale.',
     sign: 'Aucun bruit : c’est justement un élément qu’on ne remarque pas sans le changer à temps.',
     done: 'Nous l’avons remplacé à chaque vidange, avec une huile adaptée à votre moteur.',
@@ -190,7 +199,7 @@ export const parts: Part[] = [
     id: 'silent-bloc-fendu',
     name: 'Silent-bloc fendu',
     family: 'pneus-suspension',
-    shape: 'pad',
+    shape: 'bushing',
     failed: 'Le caoutchouc qui amortit une articulation s’est fendu, la pièce métallique bouge trop.',
     sign: 'Un bruit sourd sur les bosses et une direction un peu floue.',
     done: 'Nous avons remplacé le silent-bloc, ou le bras complet quand les deux ne se séparent pas.',
@@ -200,7 +209,7 @@ export const parts: Part[] = [
     id: 'rotule-jouee',
     name: 'Rotule jouée',
     family: 'pneus-suspension',
-    shape: 'shock',
+    shape: 'balljoint',
     failed: 'La rotule a pris du jeu, la roue ne reste plus parfaitement en place.',
     sign: 'Un claquement en roulant sur un sol irrégulier et un volant qui flotte.',
     done: 'Nous avons remplacé la rotule concernée puis contrôlé la géométrie, car elle bouge toujours un peu quand on change une pièce.',
@@ -220,7 +229,7 @@ export const parts: Part[] = [
     id: 'balai-essuie-glace',
     name: 'Balai d’essuie-glace',
     family: 'entretien',
-    shape: 'belt',
+    shape: 'wiper',
     failed: 'La lame en caoutchouc a durci et ne suit plus la forme du pare-brise.',
     sign: 'Des traînées sur le pare-brise ou un bruit de frottement.',
     done: 'Nous avons changé les balais et vérifié la pression des bras. Parfois, le bras est trop faible et c’est lui qu’on remplace.',
@@ -230,7 +239,7 @@ export const parts: Part[] = [
     id: 'soupape-detendeur-gpl',
     name: 'Soupape de détendeur GPL',
     family: 'hybride-gpl',
-    shape: 'hose',
+    shape: 'valve',
     failed: 'Une petite pièce du détendeur s’est encrassée et ne règle plus correctement l’arrivée du gaz.',
     sign: 'La voiture broute au gaz ou refuse de basculer sur le GPL.',
     done: 'Nous avons nettoyé le détendeur et remplacé le filtre avant d’envisager un remplacement complet.',
@@ -240,7 +249,7 @@ export const parts: Part[] = [
     id: 'batterie-faible',
     name: 'Batterie fatiguée',
     family: 'entretien',
-    shape: 'plug',
+    shape: 'battery',
     failed: 'Elle ne garde plus sa charge, ses plaques intérieures sont usées.',
     sign: 'Le démarrage est lent, surtout le matin par temps froid.',
     done: 'Nous avons testé la batterie et la charge de l’alternateur. Nous avons nettoyé les cosses avant de proposer un remplacement.',

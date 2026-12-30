@@ -121,4 +121,52 @@ export const faq: FaqItem[] = [
     q: 'Puis-je laisser ma voiture et prendre le métro ?',
     a: 'Oui, c’est même pratique : vous déposez la voiture le matin, vous partez en métro ligne B depuis Les Gayeulles, et nous vous appelons quand elle est prête. Pensez à venir avant 18 h pour récupérer vos clés, car nous fermons le soir et le week-end.',
   },
+  {
+    id: 'duree-vidange',
+    group: 'Rendez-vous et délais',
+    q: 'Puis-je attendre sur place pendant une vidange ?',
+    a: 'Oui, si le créneau s’y prête : une vidange avec filtres prend environ une heure. Dites-le-nous au téléphone et nous vous proposerons un début de matinée. Sinon, le métro B est à environ 220 m.',
+  },
+  {
+    id: 'annuler-rendez-vous',
+    group: 'Rendez-vous et délais',
+    q: 'Et si je dois annuler mon rendez-vous ?',
+    a: 'Un simple appel suffit. Plus vous nous prévenez tôt, plus vite nous pouvons donner le créneau à quelqu’un d’autre.',
+  },
+  {
+    id: 'pieces-apportees',
+    group: 'Devis et paiement',
+    q: 'Montez-vous des pièces que j’ai achetées moi-même ?',
+    a: 'Parlons-en avant. Une pièce mal référencée fait perdre du temps à tout le monde, et nous ne pouvons pas répondre d’une pièce que nous n’avons pas choisie.',
+  },
+  {
+    id: 'devis-valable',
+    group: 'Devis et paiement',
+    q: 'Que contient le devis ?',
+    a: 'Les pièces, le temps prévu, et surtout trois colonnes simples : ce qui est urgent, ce qui est à prévoir, ce qui peut attendre. Vous choisissez ligne par ligne.',
+  },
+  {
+    id: 'pieces-occasion',
+    group: 'Notre façon de travailler',
+    q: 'Proposez-vous des pièces de réemploi ?',
+    a: 'Quand c’est autorisé et raisonnable pour la pièce concernée, nous pouvons en discuter. Pour la sécurité, comme les freins ou la direction, nous montons du neuf.',
+  },
+  {
+    id: 'voir-la-reparation',
+    group: 'Notre façon de travailler',
+    q: 'Puis-je voir la voiture sur le pont ?',
+    a: 'Souvent, oui. Quand la voiture est levée et que l’atelier le permet, nous préférons vous montrer directement la pièce en place.',
+  },
+  {
+    id: 'voiture-ancienne',
+    group: 'Votre véhicule',
+    q: 'Ma voiture a plus de quinze ans, est-ce un problème ?',
+    a: 'Non. Nous vous disons franchement ce qui vaut la peine d’être fait et ce qui ne la vaut pas, au regard de l’usage que vous en avez.',
+  },
+  {
+    id: 'stationnement',
+    group: 'Venir au garage',
+    q: 'Où déposer la voiture ?',
+    a: 'Devant l’atelier, rue de Jinan. Si la place manque, appelez-nous en arrivant et nous venons prendre la voiture.',
+  },
 ]

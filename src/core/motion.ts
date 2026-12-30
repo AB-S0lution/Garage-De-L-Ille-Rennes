@@ -56,10 +56,23 @@ const fr = (n: number, decimals = 0) => n.toLocaleString('fr-FR', { minimumFract
 export function revealBatch(els: Element[]) {
   if (!els.length) return
   if (reducedMotion()) {
-    gsap.set(els, { opacity: 1, y: 0 })
+    gsap.set(els, { opacity: 1, y: 0, clipPath: 'none' })
     return
   }
+  // Les photos se lèvent comme le rideau de l'atelier; le reste entre plus sobrement.
+  const shutters = els.filter((e) => e.classList.contains('ph'))
+  els = els.filter((e) => !e.classList.contains('ph'))
   const small = window.matchMedia('(max-width: 899px), (pointer: coarse)').matches
+  if (shutters.length)
+    ScrollTrigger.batch(shutters, {
+      start: 'top 90%',
+      once: true,
+      onEnter: (batch) => {
+        gsap.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.05, ease: 'power3.inOut', stagger: 0.12, clearProps: 'clipPath', onStart: () => batch.forEach((b) => b.classList.add('is-up')) })
+        gsap.from(batch.map((b) => b.querySelector('img')).filter(Boolean), { scale: 1.12, duration: 1.5, ease: 'power3.out', stagger: 0.12, clearProps: 'transform' })
+      },
+    })
+  if (!els.length) return
   ScrollTrigger.batch(els, {
     start: 'top 94%',
     once: true,
@@ -169,6 +182,11 @@ export function enhance(root: HTMLElement, extra?: (ctx: gsap.Context) => void):
     $$('[data-reveal]', root).forEach((el) => {
       if ((atEnd || el.getBoundingClientRect().top < window.innerHeight) && getComputedStyle(el).opacity === '0')
         gsap.to(el, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', overwrite: true })
+    })
+    $$('.ph[data-reveal]:not(.is-up)', root).forEach((el) => {
+      if (!atEnd && el.getBoundingClientRect().top >= window.innerHeight) return
+      el.classList.add('is-up')
+      gsap.set(el, { clipPath: 'none' })
     })
     $$('[data-split]', root).forEach((el) => {
       if (getComputedStyle(el).visibility === 'hidden') gsap.set(el, { visibility: 'visible' })

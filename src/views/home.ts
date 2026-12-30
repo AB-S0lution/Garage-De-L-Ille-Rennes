@@ -1,5 +1,5 @@
 import type { View } from '../core/router'
-import { carSVG, glyph, quartierSVG, wearTag } from '../core/art'
+import { quartierSVG } from '../core/art'
 import { gsap, ScrollTrigger, DESKTOP_MOTION, TOUCH_MOTION } from '../core/motion'
 import { u } from '../core/dom'
 import { ico } from '../core/icons'
@@ -11,32 +11,15 @@ import { services } from '../data/services'
 import { cases } from '../data/cases'
 import { reviews } from '../data/reviews'
 import { headlineRating } from '../data/ratings'
-import { process, stats, brands, quartier, access } from '../data/misc'
+import { stats, brands, quartier, access } from '../data/misc'
+import { heroHTML, initHero } from './hero'
 import { etabliHTML, initEtabli } from './etabli'
-import { arrowLink, callButton, finalCta, miniPair, quoteCard, photoFig, photoThumb } from './ui'
+import { parcoursHTML, initParcours } from './parcours'
+import { initOutils, outilsHTML } from './outils'
+import { arrowLink, finalCta, miniPair, quoteCard, photoFig, photoThumb } from './ui'
 import { photos, photoBySlug, familyPhoto } from '../data/photos'
 
 const firstSentence = (s: string) => s.split(/(?<=[.!?])\s/)[0]
-
-function heroHTML(): string {
-  return `
-<section class="hero" aria-labelledby="hero-h">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <h1 id="hero-h" data-split data-split-now>On vous montre la pièce.</h1>
-      <p class="hero-sub" data-reveal>${SITE.tagline}. Garage indépendant toutes marques, à 220 m du métro B.</p>
-      <div class="hero-cta" data-reveal>
-        ${callButton()}
-        <a class="btn btn-ghost" href="${u('/atelier')}">Voir l’atelier${ico.arrow(18)}</a>
-      </div>
-      <p class="hero-status" data-reveal>${statusChip()}</p>
-    </div>
-    <figure class="sheet hero-sheet" aria-label="Dessin: une voiture et les pièces de frein sorties, la plaquette usée à côté de la neuve">
-      ${carSVG({ exploded: true })}
-    </figure>
-  </div>
-</section>`
-}
 
 function proofHTML(): string {
   const num = (s: (typeof stats)[number]) => {
@@ -51,34 +34,6 @@ function proofHTML(): string {
     ${stats.map((s) => `<div class="proof-item" data-reveal><p class="proof-num mono">${num(s)}</p><p class="proof-lbl">${s.label}</p></div>`).join('')}
   </div>
   <p class="wrap proof-note" data-reveal>${ico.leaf(16)} Démarche Garage Propre, Garage Vert, déclarée par le garage: huiles, liquides, batteries, filtres et pneus partent dans des filières conformes. Note relevée en octobre 2026.</p>
-</section>`
-}
-
-function parcoursHTML(): string {
-  return `
-<section class="parcours" aria-labelledby="parcours-h">
-  <div class="pin wrap">
-    <div class="p-left">
-      <h2 id="parcours-h" data-split>Le parcours de votre voiture</h2>
-      <ol class="p-list">
-        ${process
-          .map(
-            (s, i) => `<li class="p-step"><span class="p-n mono">${i + 1}/6</span><h3>${s.title}</h3><p>${s.text}</p></li>`,
-          )
-          .join('')}
-      </ol>
-      <div class="p-bar" aria-hidden="true"><i></i></div>
-    </div>
-    <div class="p-right" aria-hidden="true">
-      <div class="sheet p-sheet">
-        ${carSVG({ exploded: true, label: 'Dessin du parcours' })}
-        <span class="pc-scan"></span>
-        <div class="pc-ring"><span>${ico.phone(26)}</span></div>
-        <div class="pc-devis mono"><strong>Devis</strong><span>Vous décidez</span><i>Gratuit</i></div>
-        <div class="pc-bag"><svg viewBox="0 0 120 80">${glyph('pad', 'worn', 40, 40, 70)}${wearTag(66, 30, 'À VOUS')}</svg></div>
-      </div>
-    </div>
-  </div>
 </section>`
 }
 
@@ -231,53 +186,18 @@ function quartierHTML(): string {
 
 export function homeView(): View {
   const html =
-    heroHTML() + proofHTML() + photoBandHTML() + etabliHTML() + parcoursHTML() + famillesHTML() + photoStripHTML() + marqueeHTML() + casesHTML() + reviewsHTML() + teaserHTML() + quartierHTML() + finalCta()
+    heroHTML() + proofHTML() + photoBandHTML() + etabliHTML() + parcoursHTML() + outilsHTML() + famillesHTML() + photoStripHTML() + marqueeHTML() + casesHTML() + reviewsHTML() + teaserHTML() + quartierHTML() + finalCta()
   return {
     html,
     init(root) {
-      // Héros: les pièces de frein sortent une fois la voiture dessinée
-      const ex = root.querySelectorAll('.hero .ex-part')
-      if (ex.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // Sur téléphone: course plus courte et départ plus tôt (le dessin est petit, l'attente se voit)
-        const phone = window.matchMedia('(max-width: 599px)').matches
-        gsap.from(ex, { y: phone ? 60 : 100, opacity: 0, duration: phone ? 0.9 : 1.1, ease: 'expo.out', stagger: phone ? 0.12 : 0.16, delay: phone ? 0.9 : 1.5 })
-        gsap.from('.hero .callout', { opacity: 0, y: 6, duration: 0.6, stagger: 0.12, delay: phone ? 1.6 : 2.4 })
-      }
+      const offHero = initHero(root)
+      const offEtabli = initEtabli(root)
 
-      initEtabli(root)
+      const offOutils = initOutils(root)
 
       const mm = gsap.matchMedia()
 
-      // Parcours: une voiture, six étapes, défilement épinglé et "scrubbé"
-      mm.add(DESKTOP_MOTION, () => {
-        const sec = root.querySelector<HTMLElement>('.parcours')!
-        sec.classList.add('is-pinned')
-        const steps = gsap.utils.toArray<HTMLElement>('.p-step', sec)
-        const parts = gsap.utils.toArray<SVGGElement>('.ex-part', sec)
-        const sheet = sec.querySelector<HTMLElement>('.p-sheet')!
-        gsap.set(steps, { opacity: 0, y: 30 })
-        gsap.set(steps[0], { opacity: 1, y: 0 })
-        gsap.set(parts, { y: 90, opacity: 0 })
-        gsap.set('.pc-devis, .pc-bag, .pc-ring', { opacity: 0 })
-        const tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${window.innerHeight * 5}`, pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true },
-        })
-        steps.forEach((s, i) => {
-          if (i === 0) return
-          tl.to(steps[i - 1], { opacity: 0, y: -30, duration: 0.3 }, i - 0.3).fromTo(s, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3 }, i - 0.05)
-        })
-        tl.fromTo('.p-bar i', { scaleX: 0.02 }, { scaleX: 1, duration: 5.6 }, 0)
-        tl.fromTo('.pc-ring', { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3 }, 0.1).to('.pc-ring', { opacity: 0, scale: 1.3, duration: 0.4 }, 0.8)
-        tl.fromTo('.pc-scan', { x: 0, opacity: 0 }, { x: () => sheet.clientWidth - 6, opacity: 1, duration: 1 }, 1).to('.pc-scan', { opacity: 0, duration: 0.1 }, 2)
-        tl.to(parts, { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: 'power2.out' }, 2)
-        tl.fromTo('.pc-devis', { x: 70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power2.out' }, 3.1).to('.pc-devis', { x: 70, opacity: 0, duration: 0.4 }, 4.1)
-        tl.to(parts, { y: 90, opacity: 0, duration: 0.8, stagger: 0.05, ease: 'power2.in' }, 4.05)
-        tl.fromTo('.pc-bag', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out' }, 5.05)
-        return () => {
-          sec.classList.remove('is-pinned')
-        }
-      })
+      initParcours(root, mm)
 
       // L'établi des cas: défilement horizontal épinglé
       mm.add(DESKTOP_MOTION, () => {
@@ -288,24 +208,13 @@ export function homeView(): View {
         gsap.to(track, {
           x: () => -dist(),
           ease: 'none',
-          scrollTrigger: { trigger: wrap, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: wrap, start: 'top top', end: () => `+=${dist() * 0.62}`, pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true },
         })
         return () => root.querySelector('.cases-pan')?.classList.remove('is-pinned')
       })
 
-      // Téléphones et tablettes tactiles: pas d'épinglage. Les étapes montent une à une,
-      // les pièces sortent de la voiture au fil du défilement (scrub court, sans pin),
-      // et les cas glissent au doigt avec une entrée en cascade.
+      // Au doigt: les cas glissent, avec une entrée en cascade
       mm.add(TOUCH_MOTION, () => {
-        const sec = root.querySelector<HTMLElement>('.parcours')
-        if (!sec) return
-        gsap.utils.toArray<HTMLElement>('.p-step', sec).forEach((s) =>
-          gsap.from(s, { y: 22, opacity: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: s, start: 'top 90%', once: true } }),
-        )
-        const sheet = sec.querySelector<HTMLElement>('.p-sheet')
-        const parts = gsap.utils.toArray<SVGGElement>('.ex-part', sec)
-        if (sheet && parts.length)
-          gsap.fromTo(parts, { y: 60, opacity: 0.15 }, { y: 0, opacity: 1, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: sheet, start: 'top 85%', end: 'center 50%', scrub: 0.4 } })
         const cards = gsap.utils.toArray<HTMLElement>('.case-card', root).slice(0, 3)
         if (cards.length)
           gsap.from(cards, { x: 48, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.cases-track', start: 'top 85%', once: true } })
@@ -317,11 +226,27 @@ export function homeView(): View {
         if (!line) return
         line.removeAttribute('stroke-dasharray')
         line.setAttribute('pathLength', '1')
-        gsap.fromTo(line, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.q-map', start: 'top 80%', end: 'center 50%', scrub: true } })
+        // Le promeneur suit la ligne: le tracé n'est que la trace de ses pas
+        const walker = root.querySelector<SVGGElement>('.walker')!
+        const len = line.getTotalLength()
+        const at = { p: 0 }
+        gsap.to(at, {
+          p: 1,
+          ease: 'none',
+          onUpdate: () => {
+            const pt = line.getPointAtLength(len * at.p)
+            walker.setAttribute('transform', `translate(${pt.x.toFixed(2)} ${(pt.y - Math.abs(Math.sin(at.p * 40)) * 0.5).toFixed(2)})`)
+            line.style.strokeDashoffset = String(1 - at.p)
+          },
+          scrollTrigger: { trigger: '.q-map', start: 'top 75%', end: 'center 45%', scrub: 0.4 },
+        })
       })
 
       return () => {
         mm.revert()
+        offHero()
+        offEtabli()
+        offOutils()
         ScrollTrigger.refresh()
       }
     },

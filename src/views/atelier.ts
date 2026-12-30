@@ -6,6 +6,7 @@ import { faq } from '../data/faq'
 import { gsap } from '../core/motion'
 import { eur, esc, norm, reducedMotion, typo, u } from '../core/dom'
 import { ico } from '../core/icons'
+import { addButton, bindDemand, demandBarHTML } from '../core/list'
 import { SITE } from '../data/site'
 import { bindChips, callButton, chips, finalCta, miniPair, PRICE_NOTE, pageHead, arrowLink } from './ui'
 import { benchHTML, stateToggle } from './ui'
@@ -26,12 +27,13 @@ function serviceCard(s: Service, i = 0): string {
     <p>${esc(s.blurb)}</p>
     <div class="svc-tags">${s.energies.map((e) => `<span class="tag-e">${energyLabel[e]}</span>`).join('')}<span class="tag-d">${ico.clock(14)} ${duree(s.hours)}</span></div>
     <p class="svc-price"><strong class="mono">${eur(s.priceMin)} à ${eur(s.priceMax)}</strong><span>${PRICE_NOTE}</span></p>
+    ${addButton(s.id)}
   </li>`
 }
 
 export function atelierView(): View {
   const html = `
-${pageHead({ title: 'Nos prestations', lead: 'Cinquante travaux courants, du simple filtre à la distribution. Les tarifs ci-dessous sont des exemples indicatifs: le devis est toujours gratuit et rien n’est fait sans votre accord.', crumb: [['Atelier', '']] })}
+${pageHead({ title: 'Nos prestations', lead: 'Une soixantaine de travaux courants, du simple filtre à la distribution. Mettez de côté ce qui vous concerne, nous préparons la demande. Les tarifs ci-dessous sont des exemples indicatifs: le devis est toujours gratuit et rien n’est fait sans votre accord.', crumb: [['Atelier', '']] })}
 <section class="wrap catalog" aria-label="Catalogue des prestations">
   <div class="filters" data-reveal>
     <label class="search" for="q">${ico.search(20)}<span class="sr-only">Rechercher une prestation</span><input id="q" type="search" placeholder="Vidange, freins…" autocomplete="off" /></label>
@@ -46,6 +48,7 @@ ${pageHead({ title: 'Nos prestations', lead: 'Cinquante travaux courants, du sim
     ${callButton()}
   </div>
 </section>
+${demandBarHTML()}
 ${finalCta('Pas sûr du bon geste ?', 'Le plus simple est de nous décrire le problème. Nous cherchons la cause avant de parler de pièces.')}`
   return {
     html,
@@ -76,6 +79,7 @@ ${finalCta('Pas sûr du bon geste ?', 'Le plus simple est de nous décrire le pr
       const pre = new URLSearchParams(location.search).get('famille')
       if (pre) state.fam = pre
       render(false)
+      return bindDemand(root)
     },
   }
 }
@@ -133,6 +137,7 @@ ${
   <a href="${u('/atelier')}">Toutes les prestations</a>
   <a href="${u('/atelier/' + next.slug)}">${next.name} ${ico.arrow(18)}</a>
 </nav>
+${demandBarHTML()}
 ${finalCta(`${f.name}: parlons de votre voiture`, `Garage indépendant toutes marques, ${SITE.street} à ${SITE.city}. Devis gratuit.`)}`
   return {
     html,
@@ -141,6 +146,7 @@ ${finalCta(`${f.name}: parlons de votre voiture`, `Garage indépendant toutes ma
       const b = bindBench(scope, () => f)
       b.paint(false)
       if (!reducedMotion()) gsap.from(scope.querySelectorAll('.bench-part'), { y: -40, opacity: 0, scale: 0.92, duration: 0.8, ease: 'expo.out', stagger: 0.09, delay: 0.4 })
+      return bindDemand(root)
     },
   }
 }

@@ -56,6 +56,8 @@ export function getStatus(now = new Date()): Status {
 /** Met à jour toutes les pastilles de la page. */
 export function paintStatus(root: ParentNode = document) {
   const s = getStatus()
+  // La porte de l'atelier dessiné suit les vrais horaires
+  document.documentElement.dataset.garage = s.open ? 'ouvert' : 'ferme'
   root.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => {
     el.dataset.open = String(s.open)
     const l = el.querySelector('[data-status-label]')

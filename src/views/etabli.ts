@@ -1,7 +1,8 @@
 // Interaction signature: « L'établi ». On touche une zone de la voiture, les pièces sortent sur l'établi,
 // on bascule pièce usée / pièce neuve, et un panneau (vrai HTML) explique en trois blocs.
-import { families, familyBySlug, type Family } from '../data/families'
-import { carSVG, zoneMeta } from '../core/art'
+import { families, familyBySlug, type Family, type ZoneId } from '../data/families'
+import { carRig, carSVG, svgPoint, zoneMeta } from '../core/art'
+import { carDemo } from '../core/car-demo'
 import { gsap } from '../core/motion'
 import { reducedMotion, typo, u } from '../core/dom'
 import { arrowLink, benchHTML, callButton, stateToggle } from './ui'
@@ -12,7 +13,9 @@ export function etabliHTML(): string {
   <div class="wrap">
     <h2 id="etabli-h" data-split>L’établi: touchez une zone, la pièce sort.</h2>
     <p class="lead" data-reveal>Choisissez une partie de la voiture. Nous posons les pièces sur l’établi comme nous le faisons au garage: l’usée à côté de la neuve, avec ce qu’il faut savoir.</p>
-    <div class="sheet car-sheet" data-reveal>${carSVG({ interactive: true, label: 'Voiture compacte en vue de côté: six zones à toucher (freins, moteur, embrayage, échappement, pneus, entretien)' })}</div>
+    <div class="sheet car-sheet" data-reveal>${carSVG({ interactive: true, cut: 'wipe', label: 'Voiture compacte ouverte en vue de côté: sept zones à toucher (freins, moteur, embrayage, échappement, pneus, entretien, hybride et GPL)' })}
+      <label class="cut-ctl"><span>Carrosserie</span><input type="range" min="0" max="100" value="0" aria-label="Ouvrir la carrosserie pour voir la mécanique" data-cut><span>Mécanique</span></label>
+    </div>
     <div class="etabli-tabs" role="tablist" aria-label="Zones de la voiture" data-reveal>
       ${families
         .map(
@@ -80,9 +83,9 @@ export function bindBench(scope: HTMLElement, getFamily: () => Family) {
   return { paint, reset }
 }
 
-export function initEtabli(root: HTMLElement) {
+export function initEtabli(root: HTMLElement): () => void {
   const sec = root.querySelector<HTMLElement>('#etabli')
-  if (!sec) return
+  if (!sec) return () => {}
   const svg = sec.querySelector<SVGSVGElement>('.car-svg')!
   const tabs = Array.from(sec.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
   const bench = sec.querySelector<HTMLElement>('[data-bench]')!
@@ -91,12 +94,42 @@ export function initEtabli(root: HTMLElement) {
   let current = familyBySlug('freinage')!
   const b = bindBench(sec, () => current)
 
+  const rig = carRig(svg)
+  const demo = carDemo(svg, rig)
+  const range = sec.querySelector<HTMLInputElement>('[data-cut]')!
+  const setCut = (v: number) => {
+    rig.s.cut = Math.min(1, Math.max(0, v))
+    range.value = String(Math.round(rig.s.cut * 100))
+    range.style.setProperty('--v', `${rig.s.cut * 100}%`)
+    rig.apply()
+  }
+  let opening: gsap.core.Tween | null = null
+  const openTo = (v: number, dur = 1.5) => {
+    opening?.kill()
+    if (reducedMotion()) return setCut(v)
+    const o = { v: rig.s.cut }
+    opening = gsap.to(o, { v, duration: dur, ease: 'power2.inOut', onUpdate: () => setCut(o.v) })
+  }
+  range.addEventListener('input', () => {
+    opening?.kill()
+    setCut(Number(range.value) / 100)
+  })
+  // On peut aussi tirer directement sur le bord de la coupe
+  const grab = svg.querySelector<SVGRectElement>('.grab')!
+  grab.addEventListener('pointerdown', (e) => {
+    opening?.kill()
+    grab.setPointerCapture(e.pointerId)
+  })
+  grab.addEventListener('pointermove', (e) => {
+    if (grab.hasPointerCapture(e.pointerId)) setCut((svgPoint(svg, e.clientX, e.clientY).x - 30) / 890)
+  })
+
   const leader = document.createElementNS('http://www.w3.org/2000/svg', 'path')
   leader.setAttribute('class', 'active-leader')
   leader.setAttribute('fill', 'none')
   svg.appendChild(leader)
 
-  const select = (slug: string, focus = false) => {
+  const select = (slug: string, focus = false, user = true) => {
     const f = familyBySlug(slug)
     if (!f) return
     current = f
@@ -111,13 +144,19 @@ export function initEtabli(root: HTMLElement) {
     svg.classList.toggle('has-active', !!f.zone)
     const meta = zoneMeta.find((m) => m.id === f.zone)
     if (meta) {
-      leader.setAttribute('d', `M${meta.ax} ${meta.ay} V372`)
+      leader.setAttribute('d', `M${meta.ax} ${meta.ay} V392`)
+      leader.setAttribute('pathLength', '1')
+      leader.setAttribute('stroke-dasharray', '1')
       leader.style.opacity = '1'
-      if (!reducedMotion()) gsap.fromTo(leader, { strokeDashoffset: 60 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' })
+      if (!reducedMotion()) gsap.fromTo(leader, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' })
     } else leader.style.opacity = '0'
     b.reset()
     b.paint(false)
     copy.innerHTML = typo(copyHTML(f))
+    if (user) {
+      if (rig.s.cut < 0.98) openTo(1, 0.9)
+      demo.play(f.zone)
+    }
     if (!reducedMotion()) {
       gsap.from(bench.children, { y: -40, opacity: 0, scale: 0.92, duration: 0.75, ease: 'expo.out', stagger: 0.08 })
       gsap.from(copy.children, { y: 12, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.05 })
@@ -138,11 +177,37 @@ export function initEtabli(root: HTMLElement) {
       select(tabs[n].dataset.slug!, true)
     }
   })
-  svg.querySelectorAll<SVGGElement>('.zone').forEach((z) => {
-    z.addEventListener('click', () => {
-      const f = families.find((x) => x.zone === z.dataset.zone)
+  const mark = (id: string, on: boolean) => svg.querySelector(`.zone[data-zone="${id}"]`)?.classList.toggle('is-hover', on)
+  svg.querySelectorAll<SVGRectElement>('.hit').forEach((h) => {
+    const id = h.dataset.hit as ZoneId
+    h.addEventListener('click', () => {
+      const f = families.find((x) => x.zone === id)
       if (f) select(f.slug)
     })
+    h.addEventListener('pointerenter', () => mark(id, true))
+    h.addEventListener('pointerleave', () => mark(id, false))
   })
-  select('freinage')
+  select('freinage', false, false)
+
+  // La carrosserie s'ouvre une fois, quand la voiture arrive à l'écran
+  let io: IntersectionObserver | null = null
+  if (reducedMotion()) setCut(1)
+  else {
+    setCut(0)
+    io = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return
+        io?.disconnect()
+        openTo(1, 1.8)
+        gsap.delayedCall(1.9, () => demo.play(current.zone))
+      },
+      { threshold: 0.55 },
+    )
+    io.observe(svg)
+  }
+  return () => {
+    io?.disconnect()
+    opening?.kill()
+    demo.stop()
+  }
 }

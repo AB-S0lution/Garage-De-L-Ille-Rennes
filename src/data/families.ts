@@ -2,7 +2,7 @@
 import type { FamilySlug } from './services'
 import type { PartShape } from './parts'
 
-export type ZoneId = 'entretien' | 'freinage' | 'moteur-distribution' | 'embrayage-boite' | 'echappement-fap' | 'pneus-suspension'
+export type ZoneId = 'entretien' | 'freinage' | 'moteur-distribution' | 'embrayage-boite' | 'echappement-fap' | 'pneus-suspension' | 'hybride-gpl'
 
 export interface BenchPart {
   label: string
@@ -219,7 +219,7 @@ export const families: Family[] = [
     slug: 'hybride-gpl',
     name: 'Hybride et GPL',
     zoneLabel: 'Hybride et GPL',
-    zone: null,
+    zone: 'hybride-gpl',
     intro:
       'Votre voiture est hybride ou roule au GPL? Elle a un suivi complet chez nous: entretien du moteur thermique, freinage adapté, circuit de gaz, diagnostic.',
     whatItDoes:

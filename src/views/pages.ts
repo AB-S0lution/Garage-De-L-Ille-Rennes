@@ -14,6 +14,7 @@ import { hoursTable } from '../core/layout'
 import { statusChip } from '../core/status'
 import { arrowLink, bindChips, callButton, chips, finalCta, miniPair, pageHead } from './ui'
 import { quoteButton, photoFig, photoSlim, photoThumb } from './ui'
+import { initPegboard, pegboardHTML } from './pegboard'
 import { photos, photoBySlug, type PhotoTag } from '../data/photos'
 
 /* ------------------------------ Notre façon ------------------------------ */
@@ -41,6 +42,7 @@ ${pageHead({ title: 'Pièce à l’appui', lead: 'Une expression qui veut dire �
   <h2 id="steps-h" data-split>Du coup de téléphone aux clés</h2>
   <ol class="step-list">${process.map((s) => `<li data-reveal><h3>${s.title}</h3><p>${s.text}</p></li>`).join('')}</ol>
 </section>
+${pegboardHTML()}
 <section class="wrap how-cases" aria-labelledby="hc-h">
   <h2 id="hc-h" data-split>Trois histoires d’établi</h2>
   <div class="case-trio">${featured
@@ -73,7 +75,7 @@ ${pageHead({ title: 'Pièce à l’appui', lead: 'Une expression qui veut dire �
   <p>${networkLine()}. Quand un outil propre à une marque nous manque pour un travail précis, nous vous orientons vers un confrère plutôt que d’improviser.</p>
 </section>
 ${finalCta()}`
-  return { html }
+  return { html, init: (root) => initPegboard(root) }
 }
 
 /* -------------------------------- Histoire -------------------------------- */
